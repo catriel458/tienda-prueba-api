@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tienda Demo — CnB API Test</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #0a0a0a;
+      color: #f5f0eb;
+      font-family: 'Georgia', serif;
+      min-height: 100vh;
+    }
+
+    header {
+      padding: 24px 48px;
+      border-bottom: 1px solid #2a2a2a;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo { font-size: 22px; letter-spacing: 4px; text-transform: uppercase; }
+    .logo span { font-size: 11px; display: block; letter-spacing: 6px; color: #8a7a6a; font-family: Arial, sans-serif; }
+
+    nav a {
+      color: #f5f0eb;
+      text-decoration: none;
+      font-family: Arial, sans-serif;
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-left: 32px;
+      opacity: 0.7;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 80px 48px 60px;
+      border-bottom: 1px solid #2a2a2a;
+    }
+
+    .hero-label {
+      font-family: Arial, sans-serif;
+      font-size: 10px;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      color: #8a7a6a;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 { font-size: 52px; font-weight: normal; margin-bottom: 16px; }
+    .hero p { font-family: Arial, sans-serif; font-size: 14px; color: #8a7a6a; letter-spacing: 1px; }
+
+    .section-label {
+      font-family: Arial, sans-serif;
+      font-size: 10px;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      color: #8a7a6a;
+      text-align: center;
+      padding: 60px 0 40px;
+    }
+
+    .productos {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      padding: 0 48px 80px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .producto-card { background: #111; }
+
+    .producto-imagen {
+      width: 100%;
+      aspect-ratio: 3/4;
+      object-fit: cover;
+      display: block;
+    }
+
+    .producto-info { padding: 20px; }
+    .producto-nombre { font-size: 16px; font-weight: normal; margin-bottom: 6px; }
+    .producto-precio { font-family: Arial, sans-serif; font-size: 12px; color: #8a7a6a; letter-spacing: 2px; margin-bottom: 16px; }
+
+    .btn-agregar {
+      width: 100%;
+      padding: 12px;
+      background: transparent;
+      border: 1px solid #3a3a3a;
+      color: #f5f0eb;
+      font-family: Arial, sans-serif;
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-agregar:hover { border-color: #8B2635; }
+    .btn-agregar.seleccionado { background: #8B2635; border-color: #8B2635; }
+
+    .panel-probador {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: #111;
+      border-top: 1px solid #2a2a2a;
+      padding: 20px 48px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      transform: translateY(100%);
+      transition: transform 0.4s ease;
+      z-index: 100;
+    }
+
+    .panel-probador.visible { transform: translateY(0); }
+
+    .panel-label {
+      font-family: Arial, sans-serif;
+      font-size: 10px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: #8a7a6a;
+      white-space: nowrap;
+    }
+
+    .prendas-seleccionadas { display: flex; gap: 8px; flex: 1; flex-wrap: wrap; }
+
+    .prenda-chip {
+      background: #1a1a1a;
+      border: 1px solid #3a3a3a;
+      padding: 6px 14px;
+      font-family: Arial, sans-serif;
+      font-size: 11px;
+      color: #f5f0eb;
+    }
+
+    .btn-probar {
+      padding: 14px 36px;
+      background: #8B2635;
+      border: none;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.3s;
+    }
+
+    .btn-probar:hover { background: #a02d3f; }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.activo { display: flex; }
+
+    .modal {
+      background: #111;
+      border: 1px solid #2a2a2a;
+      width: 90%;
+      max-width: 560px;
+      padding: 48px;
+      position: relative;
+    }
+
+    .modal-titulo { font-size: 24px; font-weight: normal; margin-bottom: 8px; }
+
+    .modal-subtitulo {
+      font-family: Arial, sans-serif;
+      font-size: 10px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: #8a7a6a;
+      margin-bottom: 32px;
+    }
+
+    /* INPUT URL */
+    .url-label {
+      font-family: Arial, sans-serif;
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #8a7a6a;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .url-input {
+      width: 100%;
+      padding: 14px 16px;
+      background: #0a0a0a;
+      border: 1px solid #3a3a3a;
+      color: #f5f0eb;
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.3s;
+      margin-bottom: 12px;
+    }
+
+    .url-input:focus { border-color: #8B2635; }
+    .url-input::placeholder { color: #4a4a4a; }
+
+    .url-preview {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      border: 1px solid #2a2a2a;
+      margin-bottom: 24px;
+      display: none;
+    }
+
+    .url-hint {
+      font-family: Arial, sans-serif;
+      font-size: 11px;
+      color: #4a4a4a;
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+
+    .url-hint a {
+      color: #8a7a6a;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .modal-acciones { display: flex; gap: 12px; margin-top: 8px; }
+
+    .btn-cancelar {
+      flex: 1;
+      padding: 14px;
+      background: transparent;
+      border: 1px solid #3a3a3a;
+      color: #f5f0eb;
+      font-family: Arial, sans-serif;
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .btn-confirmar {
+      flex: 2;
+      padding: 14px;
+      background: #8B2635;
+      border: none;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .btn-confirmar:disabled { background: #3a3a3a; cursor: not-allowed; }
+    .btn-confirmar:not(:disabled):hover { background: #a02d3f; }
+
+    .loading {
+      text-align: center;
+      padding: 60px 40px;
+      display: none;
+    }
+
+    .loading.visible { display: block; }
+
+    .loading-texto {
+      font-family: Arial, sans-serif;
+      font-size: 11px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: #8a7a6a;
+      animation: pulso 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulso {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 1; }
+    }
+
+    .resultado-area { display: none; }
+    .resultado-area.visible { display: block; }
+
+    .resultado-img {
+      width: 100%;
+      max-height: 400px;
+      object-fit: contain;
+      border: 1px solid #2a2a2a;
+      margin-bottom: 16px;
+    }
+
+    .resultado-label {
+      font-family: Arial, sans-serif;
+      font-size: 10px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: #8a7a6a;
+      text-align: center;
+    }
+
+    .error-texto {
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+      color: #8B2635;
+      text-align: center;
+      padding: 12px;
+      display: none;
+    }
+
+    .btn-cerrar {
+      position: absolute;
+      top: 20px; right: 24px;
+      background: none;
+      border: none;
+      color: #8a7a6a;
+      font-size: 20px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">
+      Tienda Demo
+      <span>Powered by CnB API</span>
+    </div>
+    <nav>
+      <a href="#">Nueva colección</a>
+      <a href="#">Ofertas</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <p class="hero-label">Nueva temporada</p>
+    <h1>Colección Otoño</h1>
+    <p>Seleccioná las prendas y usá el probador virtual</p>
+  </div>
+
+  <p class="section-label">Colección</p>
+
+  <div class="productos">
+
+    <div class="producto-card">
+      <img
+        class="producto-imagen"
+        src="https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600&q=80"
+        alt="Blazer Oversize"
+      />
+      <div class="producto-info">
+        <p class="producto-nombre">Blazer Oversize</p>
+        <p class="producto-precio">$ 89.000</p>
+        <button
+          class="btn-agregar"
+          onclick="togglePrenda(this, 'blazer', 'Blazer Oversize', 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600&q=80')"
+        >
+          + Agregar al probador
+        </button>
+      </div>
+    </div>
+
+    <div class="producto-card">
+      <img
+        class="producto-imagen"
+        src="https://textti.com/cdn-cgi/image/width=1920,quality=82,format=auto,fit=cover/https://r2.textti.com/wp-content/uploads/2024/07/boina-de-lana-negra-clasica-txapela.webp"
+        alt="Vestido Midi"
+      />
+      <div class="producto-info">
+        <p class="producto-nombre">Boina de Lana Negra Clásica</p>
+        <p class="producto-precio">$ 67.000</p>
+        <button
+          class="btn-agregar"
+          onclick="togglePrenda(this, 'vestido', 'Vestido Midi', 'https://textti.com/cdn-cgi/image/width=1920,quality=82,format=auto,fit=cover/https://r2.textti.com/wp-content/uploads/2024/07/boina-de-lana-negra-clasica-txapela.webp')"
+        >
+          + Agregar al probador
+        </button>
+      </div>
+    </div>
+
+    <div class="producto-card">
+      <img
+        class="producto-imagen"
+        src="https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=600&q=80"
+        alt="Pantalón Wide Leg"
+      />
+      <div class="producto-info">
+        <p class="producto-nombre">Pantalón Wide Leg</p>
+        <p class="producto-precio">$ 54.000</p>
+        <button
+          class="btn-agregar"
+          onclick="togglePrenda(this, 'pantalon', 'Pantalón Wide Leg', 'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=600&q=80')"
+        >
+          + Agregar al probador
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="panel-probador" id="panelProbador">
+    <span class="panel-label">Probador</span>
+    <div class="prendas-seleccionadas" id="prendasSeleccionadas"></div>
+    <button class="btn-probar" onclick="abrirModal()">Probarme esto</button>
+  </div>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <button class="btn-cerrar" onclick="cerrarModal()">✕</button>
+
+      <div id="pasoFoto">
+        <p class="modal-subtitulo">Probador Virtual</p>
+        <h2 class="modal-titulo">Tu foto</h2>
+
+        <label class="url-label">URL de tu foto (cuerpo entero)</label>
+        <input
+          type="url"
+          class="url-input"
+          id="inputFotoUrl"
+          placeholder="https://tusitio.com/mi-foto.jpg"
+          oninput="previsualizarUrl(this.value)"
+        />
+
+        <img id="fotoPreview" class="url-preview" alt="Vista previa" />
+
+        <p class="url-hint">
+          La foto debe ser una URL pública accesible. Podés subir tu foto a
+          <a onclick="window.open('https://imgbb.com', '_blank')">imgbb.com</a>
+          y pegar la URL directa acá para probar.
+        </p>
+
+        <div id="errorTexto" class="error-texto"></div>
+
+        <div class="modal-acciones">
+          <button class="btn-cancelar" onclick="cerrarModal()">Cancelar</button>
+          <button class="btn-confirmar" id="btnConfirmar" onclick="llamarAPI()" disabled>
+            Probarme las prendas
+          </button>
+        </div>
+      </div>
+
+      <div class="loading" id="loadingArea">
+        <p class="loading-texto">Procesando con IA...</p>
+      </div>
+
+      <div class="resultado-area" id="resultadoArea">
+        <p class="modal-subtitulo">Resultado</p>
+        <img id="resultadoImg" class="resultado-img" src="" alt="Resultado probador" />
+        <p class="resultado-label">Así te verías con las prendas seleccionadas</p>
+        <div class="modal-acciones">
+          <button class="btn-cancelar" onclick="cerrarModal()">Cerrar</button>
+          <button class="btn-confirmar" onclick="reiniciarModal()">Intentar de nuevo</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // ============================================
+    // CONFIGURACIÓN
+    // ============================================
+    const API_URL = 'https://fashion-puce-gamma.vercel.app/api/v1/fitting/try-on'
+    const API_KEY = 'cnb_live_demo1234567890abcdef1234567890abcdef'
+
+    // ============================================
+    // ESTADO
+    // ============================================
+    let prendasSeleccionadas = []
+    let fotoUrl = null
+
+    // ============================================
+    // SELECCIÓN DE PRENDAS
+    // ============================================
+    function togglePrenda(btn, id, nombre, imagenUrl) {
+      const index = prendasSeleccionadas.findIndex(p => p.id === id)
+
+      if (index === -1) {
+        prendasSeleccionadas.push({ id, nombre, imagenUrl })
+        btn.textContent = '✓ En el probador'
+        btn.classList.add('seleccionado')
+      } else {
+        prendasSeleccionadas.splice(index, 1)
+        btn.textContent = '+ Agregar al probador'
+        btn.classList.remove('seleccionado')
+      }
+
+      actualizarPanel()
+    }
+
+    function actualizarPanel() {
+      const panel = document.getElementById('panelProbador')
+      const chips = document.getElementById('prendasSeleccionadas')
+
+      if (prendasSeleccionadas.length === 0) {
+        panel.classList.remove('visible')
+        chips.innerHTML = ''
+        return
+      }
+
+      panel.classList.add('visible')
+      chips.innerHTML = prendasSeleccionadas
+        .map(p => `<span class="prenda-chip">${p.nombre}</span>`)
+        .join('')
+    }
+
+    // ============================================
+    // PREVIEW DE URL
+    // ============================================
+    function previsualizarUrl(url) {
+      fotoUrl = null
+      document.getElementById('btnConfirmar').disabled = true
+      const preview = document.getElementById('fotoPreview')
+
+      if (!url || !url.startsWith('http')) {
+        preview.style.display = 'none'
+        return
+      }
+
+      preview.onload = () => {
+        preview.style.display = 'block'
+        fotoUrl = url
+        document.getElementById('btnConfirmar').disabled = false
+      }
+
+      preview.onerror = () => {
+        preview.style.display = 'none'
+        fotoUrl = null
+        document.getElementById('btnConfirmar').disabled = true
+      }
+
+      preview.src = url
+    }
+
+    // ============================================
+    // MODAL
+    // ============================================
+    function abrirModal() {
+      document.getElementById('modalOverlay').classList.add('activo')
+      document.body.style.overflow = 'hidden'
+    }
+
+    function cerrarModal() {
+      document.getElementById('modalOverlay').classList.remove('activo')
+      document.body.style.overflow = ''
+      reiniciarModal()
+    }
+
+    function reiniciarModal() {
+      document.getElementById('pasoFoto').style.display = 'block'
+      document.getElementById('loadingArea').classList.remove('visible')
+      document.getElementById('resultadoArea').classList.remove('visible')
+      document.getElementById('fotoPreview').style.display = 'none'
+      document.getElementById('inputFotoUrl').value = ''
+      document.getElementById('btnConfirmar').disabled = true
+      document.getElementById('errorTexto').style.display = 'none'
+      fotoUrl = null
+    }
+
+    // ============================================
+    // LLAMADA A LA API
+    // ============================================
+    async function llamarAPI() {
+      if (!fotoUrl || prendasSeleccionadas.length === 0) return
+
+      document.getElementById('pasoFoto').style.display = 'none'
+      document.getElementById('loadingArea').classList.add('visible')
+      document.getElementById('errorTexto').style.display = 'none'
+
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${API_KEY}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            userPhoto: fotoUrl,
+            garments: prendasSeleccionadas.map(p => p.imagenUrl)
+          })
+        })
+
+        const data = await response.json()
+
+        if (!response.ok) {
+          throw new Error(data.error || `Error ${response.status}`)
+        }
+
+        document.getElementById('loadingArea').classList.remove('visible')
+        document.getElementById('resultadoImg').src = data.resultImageUrl
+        document.getElementById('resultadoArea').classList.add('visible')
+
+      } catch (error) {
+        document.getElementById('loadingArea').classList.remove('visible')
+        document.getElementById('pasoFoto').style.display = 'block'
+        const errorDiv = document.getElementById('errorTexto')
+        errorDiv.textContent = `Error: ${error.message}`
+        errorDiv.style.display = 'block'
+      }
+    }
+  </script>
+
+</body>
+</html>
